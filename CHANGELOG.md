@@ -28,3 +28,6 @@
 
 ## 0.1.6
 - Duży licznik minut rysowany na całej ikonie zamiast badge Firefox.
+
+## 0.1.7
+- Fioletowa korona nad licznikiem minut.
