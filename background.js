@@ -22,3 +22,22 @@ browser.runtime.onMessage.addListener(async m=>{
  if(m.type==="monitor"){await browser.storage.local.set({monitorEnabled:m.enabled});if(m.enabled)await ensure();else{const {managedTabId}=await browser.storage.local.get("managedTabId");if(managedTabId!=null){try{const t=await browser.tabs.get(managedTabId);if(t.hidden&&t.url?.startsWith(url))await browser.tabs.remove(t.id);}catch(e){}await browser.storage.local.remove("managedTabId");}}}
 });
 run();
+
+async function updateBadge(){
+ const {snapshot,readError,monitorEnabled=true}=await browser.storage.local.get(["snapshot","readError","monitorEnabled"]);
+ const rewards=snapshot?.rewards||[];
+ const active=rewards.filter(r=>r.status==="in_progress"&&Number.isFinite(r.remainingMinutes));
+ const ready=rewards.some(r=>r.status==="claimable");
+ const stale=!snapshot||!!readError||Date.now()-Date.parse(snapshot.time)>90000;
+ const minutes=active.length?Math.min(...active.map(r=>Math.ceil(r.remainingMinutes))):null;
+ const stalled=active.some(r=>r.stalled);
+ const label=!monitorEnabled?"":stale?"?":ready?"0":minutes===null?"":String(minutes);
+ const color=!monitorEnabled||stale?"#777777":stalled?"#dc3545":ready?"#9146ff":active.length?"#218838":"#777777";
+ await browser.action.setBadgeBackgroundColor({color});
+ await browser.action.setBadgeText({text:label});
+ await browser.action.setTitle({title:"Twitch Drops Monitor — "+(!monitorEnabled?"Monitoring wyłączony":stale?"Dane nieaktualne":ready?"Nagroda do odebrania":minutes===null?"Brak aktywnych nagród":(stalled?"Podejrzenie zatrzymania; ":"")+"Pozostało około "+minutes+" min")});
+}
+function badge(){updateBadge().catch(console.error);}
+browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.snapshot||changes.readError||changes.monitorEnabled))badge();});
+browser.alarms.onAlarm.addListener(a=>{if(a.name==="inventory")badge();});
+badge();
