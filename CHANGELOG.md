@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+- Grupowanie kampanii i ukrywanie ukonczonych nagrod.
+- Podejrzenie zatrzymania i powiadomienia systemowe.
+- Ograniczenie chwilowych bledow odczytu podczas ladowania.
+
+
 ## 0.1.1
 - Odswiezanie otwartej karty ekwipunku co okolo 60 sekund.
 - Pomijanie wygaslych nagrod, rozpoznawanie odbioru i zachowanie ID przy jednoznacznym dopasowaniu.
