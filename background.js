@@ -37,9 +37,12 @@ async function updateBadge(){
  for(const size of [16,32,48,64]){
  const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
  const ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,size,size);
+ ctx.save();ctx.scale(size/32,size/32);
+ ctx.fillStyle="#18181b";ctx.fillRect(0,0,32,11);
+ ctx.fillStyle="#a970ff";ctx.beginPath();ctx.moveTo(6,2);ctx.lineTo(12,5);ctx.lineTo(16,1);ctx.lineTo(20,5);ctx.lineTo(26,2);ctx.lineTo(23,9);ctx.lineTo(9,9);ctx.closePath();ctx.fill();ctx.restore();
  ctx.fillStyle="#ffffff";ctx.textAlign="center";ctx.textBaseline="middle";
- ctx.font="bold "+Math.floor(size*(label.length>2?0.48:label.length>1?0.72:0.88))+"px Arial";
- ctx.fillText(label||"–",size/2,size/2+size*0.035,size-1);
+ ctx.font="bold "+Math.floor(size*(label.length>2?0.48:0.65))+"px Arial";
+ ctx.fillText(label||"–",size/2,size*0.68,size-1);
  imageData[size]=ctx.getImageData(0,0,size,size);
  }
  await browser.action.setBadgeText({text:""});
