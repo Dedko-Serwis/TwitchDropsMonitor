@@ -31,7 +31,7 @@ async function sample(){
  }finally{busy=false;}
 }
 async function run(){
- try{await sample();}catch(e){console.error(e);}
+ try{const {monitorEnabled=true}=await browser.storage.local.get("monitorEnabled");if(!monitorEnabled)return;await sample();}catch(e){console.error(e);}
  if(Date.now()-lastRefresh>=60000&&!busy&&location.pathname==="/drops/inventory")location.reload();
 }
 run();setInterval(run,15000);
