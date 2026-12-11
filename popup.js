@@ -22,20 +22,9 @@ async function render(){
  }}
  if(!groups.size)main.textContent="Brak aktywnych nagrod w ostatnim odczycie.";
 }
-document.querySelector("#open").onclick=async()=>{const tabs=await browser.tabs.query({url:"https://www.twitch.tv/drops/inventory*"});if(tabs.length){await browser.tabs.update(tabs[0].id,{active:true});await browser.windows.update(tabs[0].windowId,{focused:true});}else await browser.tabs.create({url:"https://www.twitch.tv/drops/inventory"});};
+document.querySelector("#open").onclick=async()=>{const tabs=await browser.tabs.query({url:"https://www.twitch.tv/drops/inventory*"});if(tabs.length){await browser.tabs.show(tabs[0].id);await browser.tabs.update(tabs[0].id,{active:true});await browser.windows.update(tabs[0].windowId,{focused:true});}else await browser.tabs.create({url:"https://www.twitch.tv/drops/inventory"});};
 document.querySelector("#export").onclick=async()=>{const data=await browser.storage.local.get();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="twitch-drops-log.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 browser.storage.onChanged.addListener(()=>render().catch(console.error));render().catch(console.error);setInterval(()=>render().catch(console.error),15000);
 
-document.querySelector("#fetchTest").onclick=async()=>{
- const button=document.querySelector("#fetchTest"), output=document.querySelector("#fetchResult");
- button.disabled=true;output.textContent="Pobieranie...";
- let result={time:new Date().toISOString()};
- try{
- const response=await fetch("https://www.twitch.tv/drops/inventory",{credentials:"include",cache:"no-store",signal:AbortSignal.timeout(20000)});
- const html=await response.text();
- const doc=new DOMParser().parseFromString(html,"text/html");
- result={...result,httpStatus:response.status,redirected:response.redirected,htmlLength:html.length,progressBars:doc.querySelectorAll('[role="progressbar"][aria-valuenow]').length,scriptCount:doc.querySelectorAll("script").length,hasInventoryText:/Data zakończenia|End date|Odbierz teraz|Claim now/i.test(doc.body?.textContent||"")};
- result.conclusion=result.progressBars?"HTML zawiera wskazniki postepu; potrzebna dalsza weryfikacja.":"Brak wskaznikow postepu w HTML.";
- }catch(e){result.error=e.name+": "+e.message;}
- try{await browser.storage.local.set({fetchDiagnostic:result});}finally{output.textContent=JSON.stringify(result,null,2);button.disabled=false;}
-};
+
+const toggle=document.querySelector("#monitor");browser.storage.local.get("monitorEnabled").then(s=>toggle.checked=s.monitorEnabled!==false);toggle.onchange=()=>browser.runtime.sendMessage({type:"monitor",enabled:toggle.checked}).catch(console.error);
