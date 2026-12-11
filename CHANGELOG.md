@@ -22,3 +22,6 @@
 ## 0.1.4
 - Automatyczne otwieranie ukrytej karty ekwipunku, przełącznik monitoringu.
 - Usunięcie jednorazowego testu fetch z panelu.
+
+## 0.1.5
+- Minuty do najbliższej nagrody na ikonie; 0 oznacza gotowość odbioru, ? nieaktualne dane.
