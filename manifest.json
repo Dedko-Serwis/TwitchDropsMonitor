@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Twitch Drops Monitor",
+  "version": "0.1.0",
+  "description": "Lokalna diagnostyka postępu Twitch Drops",
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.twitch.tv/drops/inventory*"
+      ],
+      "js": [
+        "parser.js",
+        "inventory.js"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
