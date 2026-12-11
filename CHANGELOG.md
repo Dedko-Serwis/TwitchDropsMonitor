@@ -18,3 +18,7 @@
 
 ## 0.1.3
 - Jednorazowy test fetch ekwipunku z panelu; zapis wyłącznie metadanych diagnostycznych.
+
+## 0.1.4
+- Automatyczne otwieranie ukrytej karty ekwipunku, przełącznik monitoringu.
+- Usunięcie jednorazowego testu fetch z panelu.
