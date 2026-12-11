@@ -25,3 +25,6 @@
 
 ## 0.1.5
 - Minuty do najbliższej nagrody na ikonie; 0 oznacza gotowość odbioru, ? nieaktualne dane.
+
+## 0.1.6
+- Duży licznik minut rysowany na całej ikonie zamiast badge Firefox.
