@@ -33,8 +33,17 @@ async function updateBadge(){
  const stalled=active.some(r=>r.stalled);
  const label=!monitorEnabled?"":stale?"?":ready?"0":minutes===null?"":String(minutes);
  const color=!monitorEnabled||stale?"#777777":stalled?"#dc3545":ready?"#9146ff":active.length?"#218838":"#777777";
- await browser.action.setBadgeBackgroundColor({color});
- await browser.action.setBadgeText({text:label});
+ const imageData={};
+ for(const size of [16,32,48,64]){
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
+ const ctx=canvas.getContext("2d");ctx.fillStyle=color;ctx.fillRect(0,0,size,size);
+ ctx.fillStyle="#ffffff";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.font="bold "+Math.floor(size*(label.length>2?0.48:label.length>1?0.72:0.88))+"px Arial";
+ ctx.fillText(label||"–",size/2,size/2+size*0.035,size-1);
+ imageData[size]=ctx.getImageData(0,0,size,size);
+ }
+ await browser.action.setBadgeText({text:""});
+ await browser.action.setIcon({imageData});
  await browser.action.setTitle({title:"Twitch Drops Monitor — "+(!monitorEnabled?"Monitoring wyłączony":stale?"Dane nieaktualne":ready?"Nagroda do odebrania":minutes===null?"Brak aktywnych nagród":(stalled?"Podejrzenie zatrzymania; ":"")+"Pozostało około "+minutes+" min")});
 }
 function badge(){updateBadge().catch(console.error);}
