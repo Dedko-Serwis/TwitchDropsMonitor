@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Monitor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lokalna diagnostyka postępu Twitch Drops",
   "permissions": [
-    "storage"
+    "storage",
+    "notifications"
   ],
   "content_scripts": [
     {
