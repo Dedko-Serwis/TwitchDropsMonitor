@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+- Odswiezanie otwartej karty ekwipunku co okolo 60 sekund.
+- Pomijanie wygaslych nagrod, rozpoznawanie odbioru i zachowanie ID przy jednoznacznym dopasowaniu.
+- Czas ostatniego przyrostu i pelniejsze logi.
+
+
 ## 0.1.0-alpha.1
 - Wstępny parser DOM, lokalne odczyty i eksport logów.
 - Ręczne odświeżanie ekwipunku. Bez automatyzacji oglądania.
