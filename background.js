@@ -28,11 +28,13 @@ async function updateBadge(){
  const rewards=snapshot?.rewards||[];
  const active=rewards.filter(r=>r.status==="in_progress"&&Number.isFinite(r.remainingMinutes));
  const ready=rewards.some(r=>r.status==="claimable");
- const stale=!snapshot||!!readError||Date.now()-Date.parse(snapshot.time)>90000;
+ const age=snapshot?Date.now()-Date.parse(snapshot.time):Infinity;
+ const stale=!Number.isFinite(age)||age>=180000;
+ const delayed=!stale&&age>=90000;
  const minutes=active.length?Math.min(...active.map(r=>Math.ceil(r.remainingMinutes))):null;
  const stalled=active.some(r=>r.stalled);
  const label=!monitorEnabled?"":stale?"?":ready?"0":minutes===null?"":String(minutes);
- const color=!monitorEnabled||stale?"#777777":stalled?"#dc3545":ready?"#9146ff":active.length?"#218838":"#777777";
+ const color=!monitorEnabled||stale?"#777777":delayed?"#c58b16":stalled?"#dc3545":ready?"#9146ff":active.length?"#218838":"#777777";
  const imageData={};
  for(const size of [16,32,48,64]){
  const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
@@ -47,7 +49,7 @@ async function updateBadge(){
  }
  await browser.action.setBadgeText({text:""});
  await browser.action.setIcon({imageData});
- await browser.action.setTitle({title:"Twitch Drops Monitor — "+(!monitorEnabled?"Monitoring wyłączony":stale?"Dane nieaktualne":ready?"Nagroda do odebrania":minutes===null?"Brak aktywnych nagród":(stalled?"Podejrzenie zatrzymania; ":"")+"Pozostało około "+minutes+" min")});
+ await browser.action.setTitle({title:"Twitch Drops Monitor — "+(!monitorEnabled?"Monitoring wyłączony":stale?"Dane nieaktualne":delayed?"Oczekiwanie na odczyt":ready?"Nagroda do odebrania":minutes===null?"Brak aktywnych nagród":(stalled?"Podejrzenie zatrzymania; ":"")+"Pozostało około "+minutes+" min")});
 }
 function badge(){updateBadge().catch(console.error);}
 browser.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes.snapshot||changes.readError||changes.monitorEnabled))badge();});
