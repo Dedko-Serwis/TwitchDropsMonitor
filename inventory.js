@@ -1,6 +1,7 @@
 "use strict";
 let busy=false;
 let lastRefresh=Date.now();
+async function recordError(message){const time=new Date().toISOString();const {readErrors=[]}=await browser.storage.local.get("readErrors");const readError={time,message};await browser.storage.local.set({readError,readErrors:[...readErrors,readError].slice(-200)});}
 async function sample(){
  if(busy)return;busy=true;
  try{
@@ -26,12 +27,12 @@ async function sample(){
  if(p&&r.status!=="ambiguous"&&(p.progress!==r.progress||p.status!==r.status))changes.push({id:r.id,from:p.progress,to:r.progress,status:r.status});
  }
  if(!rewards.length&&Date.now()-lastRefresh<25000)return;
- if(!rewards.length){await browser.storage.local.set({readError:{time:now,message:"Brak rozpoznanych aktywnych nagrod; dane niepotwierdzone"}});return;}
+ if(!rewards.length){await recordError("Brak rozpoznanych aktywnych nagrod; dane niepotwierdzone");return;}
  await browser.storage.local.set({readError:null,snapshot:{time:now,pageLoadedAt:new Date(lastRefresh).toISOString(),rewards},logs:[...logs,{time:now,changes,rewards}].slice(-1000)});
  }finally{busy=false;}
 }
 async function run(){
- try{const {monitorEnabled=true}=await browser.storage.local.get("monitorEnabled");if(!monitorEnabled)return;await sample();}catch(e){console.error(e);}
+ try{const {monitorEnabled=true}=await browser.storage.local.get("monitorEnabled");if(!monitorEnabled)return;await sample();}catch(e){console.error(e);await recordError(String(e)).catch(console.error);}
  if(Date.now()-lastRefresh>=60000&&!busy&&location.pathname==="/drops/inventory")location.reload();
 }
 run();setInterval(run,15000);
