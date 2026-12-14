@@ -10,8 +10,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Prepare extension
@@ -20,12 +20,12 @@ jobs:
           cp manifest.json background.js inventory.js parser.js popup.js popup.html extension/
           echo "VERSION=$(node -p "require('./manifest.json').version")" >> "$GITHUB_ENV"
       - name: Validate
-        run: npx --yes web-ext@8 lint --source-dir extension
+        run: npx --yes web-ext@latest lint --self-hosted --source-dir extension
       - name: Sign unlisted
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-        run: npx --yes web-ext@8 sign --channel unlisted --source-dir extension --artifacts-dir signed
+        run: npx --yes web-ext@latest sign --channel unlisted --source-dir extension --artifacts-dir signed
       - name: Prepare update manifest
         run: |
           mv signed/*.xpi signed/twitch-drops-monitor.xpi
