@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Twitch Drops Monitor",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Lokalna diagnostyka postępu Twitch Drops",
   "permissions": [
     "storage",
@@ -30,5 +30,17 @@
     "scripts": [
       "background.js"
     ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "twitch-drops-monitor@dedko-serwis.pl",
+      "update_url": "https://github.com/Dedko-Serwis/TwitchDropsMonitor/releases/latest/download/updates.json",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
   }
 }
