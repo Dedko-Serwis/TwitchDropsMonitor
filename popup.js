@@ -4,7 +4,9 @@ async function render(){
  const status=document.querySelector("#status");
  const age=snapshot?Date.now()-Date.parse(snapshot.time):Infinity;
  status.textContent=snapshot?"Odczyt: "+new Date(snapshot.time).toLocaleTimeString("pl-PL"):"Otworz ekwipunek Twitch.";
- if(readError||age>90000)status.textContent+=" | Dane nieaktualne";
+ const stale=!Number.isFinite(age)||age>=180000;
+ const delayed=!stale&&age>=90000;
+ if(stale)status.textContent+=" | Dane nieaktualne";else if(delayed)status.textContent+=" | Oczekiwanie na odczyt";
  const main=document.querySelector("#rewards");main.replaceChildren();
  const groups=new Map();
  for(const r of snapshot?.rewards||[]){if(["expired","complete"].includes(r.status))continue;if(!groups.has(r.campaign))groups.set(r.campaign,[]);groups.get(r.campaign).push(r);}
@@ -13,8 +15,8 @@ async function render(){
  for(const r of rewards){
  const a=document.createElement("article"),h=document.createElement("strong"),p=document.createElement("progress"),s=document.createElement("small");
  h.textContent=r.name+" — "+r.progress+"%";p.max=100;p.value=r.progress;
- const stale=readError||age>90000;
- const label=r.status==="claimable"?"Odbierz teraz":stale?"Dane nieaktualne":r.stalled?"Podejrzenie zatrzymania":r.status==="ambiguous"?"Nieznany stan":"W trakcie";
+
+ const label=stale?"Dane nieaktualne":delayed?"Oczekiwanie na odczyt":r.status==="claimable"?"Odbierz teraz":r.stalled?"Podejrzenie zatrzymania":r.status==="ambiguous"?"Nieznany stan":"W trakcie";
  s.textContent=label+(r.remainingMinutes!=null&&r.status!=="claimable"?" | Pozostalo: "+Math.ceil(r.remainingMinutes)+" min":"");
  if(r.lastProgressAt)s.textContent+=" | Przyrost: "+new Date(r.lastProgressAt).toLocaleTimeString("pl-PL");
  a.className=r.status==="claimable"?"claim":r.stalled&&!stale?"stall":"";
