@@ -1,0 +1,36 @@
+name: Sign and release Firefox add-on
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: firefox-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare extension
+        run: |
+          mkdir -p extension signed
+          cp manifest.json background.js inventory.js parser.js popup.js popup.html extension/
+          echo "VERSION=$(node -p "require('./manifest.json').version")" >> "$GITHUB_ENV"
+      - name: Validate
+        run: npx --yes web-ext@8 lint --source-dir extension
+      - name: Sign unlisted
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: npx --yes web-ext@8 sign --channel unlisted --source-dir extension --artifacts-dir signed
+      - name: Prepare update manifest
+        run: |
+          mv signed/*.xpi signed/twitch-drops-monitor.xpi
+          node -e 'const fs=require("fs"),m=require("./manifest.json");fs.writeFileSync("signed/updates.json",JSON.stringify({addons:{[m.browser_specific_settings.gecko.id]:{updates:[{version:m.version,update_link:"https://github.com/"+process.env.GITHUB_REPOSITORY+"/releases/download/v"+m.version+"/twitch-drops-monitor.xpi"}]}}},null,2))'
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" signed/twitch-drops-monitor.xpi signed/updates.json --target "$GITHUB_SHA" --title "Twitch Drops Monitor $VERSION" --generate-notes --latest
